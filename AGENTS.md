@@ -70,12 +70,16 @@ Tokio runtime (`mobrowser::tokio`); move blocking work to `spawn_blocking`. The 
 
 ### GitHub Actions workflows
 
-Drover releases this app: it builds, signs and publishes each version, and installs its own
-`.github/workflows/release.yml` when it creates the app. Never write, replace or regenerate release
-workflows, and do not run `npm run add github-actions`: it would overwrite Drover's workflow.
-Signing is set up in Drover, not in repository secrets; never ask for, read, or handle certificates,
-their passwords, or secrets. `.github/workflows/test.yml` runs the end-to-end tests on the three
-platforms for every pull request.
+When asked to set up releases or CI, run `npm run add github-actions` — never write these
+workflows by hand. It creates `.github/workflows/release.yml`, which builds on a pushed `v*` tag for
+macOS, Windows, and Linux and drafts a GitHub Release; the signing credentials come from repository
+secrets documented in the workflow's own comments. The user adds the macOS ones by running
+`npm run mobrowser -- signcert --gh` on their Mac: it exports their Developer ID certificate, asks for
+the app-specific password and to allow the keychain export, and sets all seven `MAC_*` secrets. Tell
+the user to run it themselves; do not run it for them, and never ask for, read, or handle the
+certificate, its passwords, or the secrets. A project with a `test:e2e` script also gets
+`.github/workflows/test.yml`, which runs the tests on the three platforms for every pull request.
+Do not add the workflows to a project that does not have them unless the user asks for it.
 
 ## Web workers in renderer code
 
@@ -293,6 +297,14 @@ refactors, and when running or debugging tests, read `.agents/skills/mobrowser-t
 
 <!-- Everything below is hand-written project guidance. The blocks above are managed by the
      MōBrowser CLI — don't edit them by hand, they get regenerated. -->
+
+# Releases
+
+Drover releases this app: it builds, signs and publishes each version, and installs its own
+`.github/workflows/release.yml` when it creates the app. This overrides "GitHub Actions workflows"
+above: never write, replace or regenerate release workflows, and do not run
+`npm run add github-actions`, which would overwrite Drover's workflow. Signing is set up in Drover,
+not in repository secrets.
 
 # Project skills — read before you write code
 

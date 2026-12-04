@@ -4,7 +4,8 @@
     "version": {
       "major": "1",
       "minor": "0",
-      "patch": "0"
+      "patch": "0",
+      "prerelease": ""
     },
     "author": "",
     "copyright": "© 2026 App. All rights reserved.",
@@ -14,6 +15,7 @@
     ],
     "trustedOrigins": [],
     "updateServerUrl": "",
+    "updateChannel": "",
     "schemes": [],
     "bundle": {
       "macOS": {

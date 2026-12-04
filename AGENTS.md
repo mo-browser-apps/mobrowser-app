@@ -14,6 +14,9 @@ user to run `npm run gen` (it downloads the docs when the project contains this 
 <!-- BEGIN:mobrowser-build -->
 # Building & code generation
 
+**Before the build used for the first test launch**, complete
+[app-icons `SKILL.md`](.agents/skills/app-icons/SKILL.md) for both application and matching tray assets.
+
 The `mobrowser` CLI is a **local** dependency, not on your `PATH`. Always run it via npm:
 `npm run mobrowser -- <command>` (or `npx --no-install mobrowser <command>`). A bare `mobrowser …`
 fails with "command not found".
@@ -28,7 +31,7 @@ fails with "command not found".
 - `npm run build` then `npm run pack` — the production build and the installer (Velopack `Setup.exe`
   on Windows, DMG on macOS). `npm run pack -- --msix` turns the same build into a Microsoft Store package;
   it needs `app.bundle.Windows.installer.msix` in `mobrowser.conf.json` and the Windows SDK, and the
-  tile images come from `npm run mobrowser -- icon --msix --source <square image>`.
+  tile images come from `npm run mobrowser -- icon --targets msix --source <square image> --output assets/msix`.
 
 How agents launch the app is covered in "Running the app and verifying changes" below.
 
@@ -317,6 +320,7 @@ MōBrowser, all of which have changed.
 | --- | --- | --- |
 | `src/renderer` — any screen, component, dialog, form, style, or theme | [`.agents/skills/shadcn/SKILL.md`](.agents/skills/shadcn/SKILL.md) | the renderer: composition, styling, forms, icons, structure, visual polish, interaction, the macOS window-chrome CSS |
 | `src/main` — window, menu, tray, Dock, lifecycle, the Settings window | [`.agents/skills/desktop-shell/SKILL.md`](.agents/skills/desktop-shell/SKILL.md) | the native shell |
+| Application icon assets | [`.agents/skills/app-icons/SKILL.md`](.agents/skills/app-icons/SKILL.md) | application branding and platform asset validation |
 | Any change — how much to check, and whether it needs a test | [`.agents/skills/mobrowser-testing/SKILL.md`](.agents/skills/mobrowser-testing/SKILL.md) | verification and end-to-end regression coverage |
 | `README.md` — a finished new app, or a change to its name, purpose, native module, scripts, or release workflow | [`.agents/skills/project-readme/SKILL.md`](.agents/skills/project-readme/SKILL.md) | the README: description, requirements, running, building, downloads |
 
@@ -332,6 +336,10 @@ The shadcn skill also vendors the upstream component docs at
 > every project rule.
 
 ## When the skills apply
+
+**app-icons** — before the build used for a new app's first test launch, when changing branding,
+or when repairing missing or invalid application or tray variants. It owns artwork preparation
+and validation; the desktop-shell skill owns whether the app uses a tray.
 
 **shadcn** — whenever you create, change, review, or verify any renderer UI, and whenever you work
 with files under `src/renderer/components/ui`.

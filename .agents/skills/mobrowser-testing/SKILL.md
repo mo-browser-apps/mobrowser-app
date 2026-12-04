@@ -12,6 +12,10 @@ user asks for specific tests, write them.
 
 ## Choose the tests
 
+Before building for the first test launch, follow the prerequisites in `AGENTS.md`, including
+application and tray artwork. The `app-icons` skill owns those asset checks; asset preparation
+does not enable a tray or change the application's lifecycle.
+
 Read the affected code and existing tests first. Identify what the request changes and what must
 stay the same, including other journeys using shared code. Run the existing tests covering the
 affected behavior before editing, so pre-existing failures are distinguishable from regressions.

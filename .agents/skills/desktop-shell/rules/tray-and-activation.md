@@ -17,8 +17,15 @@ dock.hide() // macOS: background/menubar app — no Dock icon
 
 ## Tray
 
+Prepare the matching monochrome assets with
+[app-icons](../../app-icons/SKILL.md) during the app's branding pass. Its
+[tray workflow](../../app-icons/references/tray-icons.md) owns artwork, conversion, validation,
+and preserving custom variants. Preparing those assets does not change the app's archetype.
+
 Use a **template image** on macOS (`imageTemplate.png` + `@2x`) so it adapts to light/dark menu bars.
-Put images in `resources/` and resolve with `app.getPath('appResources')`.
+Put images in `resources/` and resolve with `app.getPath('appResources')`. On Windows/Linux,
+verify the actual tray contrast and select suitable monochrome variants when needed; automatic
+template tinting is a macOS feature.
 
 ```ts
 import { app, Tray, Menu, MenuItem } from '@mobrowser/api'

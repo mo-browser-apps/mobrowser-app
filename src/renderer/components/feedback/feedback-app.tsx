@@ -20,8 +20,10 @@ const CATEGORIES = [
   { label: "Other", value: "other" },
 ]
 
-// Drover's limit on the message.
+// Drover's limits on the message and the email, and the email addresses it accepts.
 const MAX_LENGTH = 5000
+const MAX_EMAIL = 254
+const EMAIL = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/
 const count = new Intl.NumberFormat()
 
 /**
@@ -43,7 +45,7 @@ export function FeedbackApp() {
   function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (status === "sending" || !text.trim()) return
-    if (!emailRef.current?.checkValidity()) {
+    if (email.trim() && !EMAIL.test(email.trim())) {
       setEmailInvalid(true)
       emailRef.current?.focus()
       return
@@ -122,6 +124,7 @@ export function FeedbackApp() {
               ref={emailRef}
               id="feedback-email"
               type="email"
+              maxLength={MAX_EMAIL}
               value={email}
               onChange={(event) => {
                 setEmail(event.target.value)

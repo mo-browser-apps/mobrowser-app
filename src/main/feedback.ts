@@ -15,6 +15,8 @@ const FEEDBACK_URL = __FEEDBACK_URL__
 const FEEDBACK_KEY = __FEEDBACK_KEY__
 export const FEEDBACK_ENABLED = FEEDBACK_URL !== '' && FEEDBACK_KEY !== ''
 
+const CATEGORIES = ['bug', 'feature', 'question', 'other']
+const EMAIL = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/
 const OS = { darwin: 'macos', win32: 'windows', linux: 'linux' } as const
 const ARCH = { x64: 'x64', arm64: 'arm64' } as const
 
@@ -48,6 +50,16 @@ export function openFeedback(): void {
 /** Sends one message to Drover; throws unless Drover accepts it (202). */
 export async function sendFeedback({ text, category, email }: Feedback): Promise<void> {
   if (!FEEDBACK_ENABLED) throw new Error('Feedback is not configured for this build')
+  const address = email.trim()
+  // What Drover accepts; the form checks the same.
+  if (
+    !text.trim() ||
+    text.length > 5000 ||
+    (category !== '' && !CATEGORIES.includes(category)) ||
+    address.length > 254 ||
+    (address !== '' && !EMAIL.test(address))
+  )
+    throw new Error('Invalid feedback')
   const response = await fetch(FEEDBACK_URL, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -64,7 +76,7 @@ export async function sendFeedback({ text, category, email }: Feedback): Promise
       runtime: { chromium: /Chrome\/([\d.]+)/.exec(session.userAgent)?.[1] },
       text,
       category: category || undefined,
-      email: email || undefined,
+      email: address || undefined,
     }),
     signal: AbortSignal.timeout(30_000),
   })

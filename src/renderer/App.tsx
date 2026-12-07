@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { FeedbackApp } from "@/components/feedback/feedback-app";
 import { HomeApp } from "@/components/home/home-app";
 import { SettingsApp } from "@/components/settings/settings-app";
 import { useRoute } from "@/components/ui/router";
@@ -12,8 +13,9 @@ import { isMac } from "@/lib/platform";
 // window doesn't open them a second time. See .agents/skills/shadcn/rules/structure.md before
 // adding another provider.
 //
-// Two windows load this renderer: the main window at `#/`, and the Settings window
-// (src/main/settings.ts) at `#/settings/<section>`.
+// Three windows load this renderer: the main window at `#/`, the Settings window
+// (src/main/settings.ts) at `#/settings/<section>`, and Send Feedback (src/main/feedback.ts) at
+// `#/feedback`.
 function App() {
   const { segments } = useRoute();
 
@@ -22,6 +24,8 @@ function App() {
       <AppContent>
         {segments[0] === "settings" ? (
           <SettingsApp section={segments[1]} />
+        ) : segments[0] === "feedback" ? (
+          <FeedbackApp />
         ) : (
           <HomeApp />
         )}

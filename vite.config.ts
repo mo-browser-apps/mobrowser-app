@@ -21,6 +21,10 @@ function defineMainConfig(): UserConfig {
       // The update server isn't exposed by the runtime API; bake it in from mobrowser.conf.json so
       // the main process knows whether updates are configured (src/main/updates.ts).
       __UPDATE_SERVER_URL__: JSON.stringify(readUpdateServerUrl()),
+      // Drover's release workflow exports both when the app takes feedback; other builds have
+      // neither, so Send Feedback stays hidden (src/main/feedback.ts).
+      __FEEDBACK_URL__: JSON.stringify(process.env.DROVER_FEEDBACK_URL ?? ""),
+      __FEEDBACK_KEY__: JSON.stringify(process.env.DROVER_FEEDBACK_KEY ?? ""),
     },
     build: {
       target: "esnext",

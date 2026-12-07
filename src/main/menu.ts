@@ -1,5 +1,6 @@
 import { app, BrowserWindow, Menu, MenuItem, MenuOptions, MenuWithRole } from '@mobrowser/api';
 import type { Command, MenuState } from './gen/menu';
+import { FEEDBACK_ENABLED, openFeedback } from './feedback';
 import { openSettings } from './settings';
 import { UPDATES_ENABLED } from './updates';
 
@@ -17,7 +18,8 @@ import { UPDATES_ENABLED } from './updates';
  * Platform split (see docs/guides/guides/app-menu.md): on macOS the menu belongs to the
  * application (`app.setMenu`); on Windows and Linux each window owns its own menu bar
  * (`win.setMenu`). About and Settings… live in the app menu on macOS; on Windows and Linux,
- * Settings… is in File and About in Help. About opens Settings on its About page (the renderer
+ * Settings… is in File and About in Help. Check for Updates and Send Feedback… sit next to About
+ * when the build configures them. About opens Settings on its About page (the renderer
  * draws it with the app icon, which `app.showMessageDialog` can't).
  *
  * See `.agents/skills/desktop-shell/rules/menu.md` for the rules this follows.
@@ -35,8 +37,10 @@ export interface AppMenu {
 
 // The underscores mark `dispatch` and `state` unused: the app's first renderer command uses both.
 export function installAppMenu(win: BrowserWindow, _dispatch: MenuDispatch): AppMenu {
-  // About and Settings work in every renderer state (even before the page loads): never disabled.
+  // About, Settings and Send Feedback work in every renderer state (even before the page loads):
+  // never disabled.
   const about = new MenuItem({ id: 'about', label: `About ${app.name}`, action: () => openSettings('about') });
+  const feedback = new MenuItem({ id: 'sendFeedback', label: 'Send Feedback…', action: () => openFeedback() });
   const settings = new MenuItem({
     id: 'settings',
     label: 'Settings…',
@@ -60,9 +64,9 @@ export function installAppMenu(win: BrowserWindow, _dispatch: MenuDispatch): App
   const viewMenu = new Menu({ label: 'View', items: appViewItems() });
 
   if (isMac) {
-    app.setMenu(new Menu({ items: [macAppMenu(about, settings), fileMenu, editMenu, viewMenu, windowMenu()] }));
+    app.setMenu(new Menu({ items: [macAppMenu(about, feedback, settings), fileMenu, editMenu, viewMenu, windowMenu()] }));
   } else {
-    win.setMenu(new Menu({ items: [fileMenu, editMenu, viewMenu, helpMenu(about)] }));
+    win.setMenu(new Menu({ items: [fileMenu, editMenu, viewMenu, helpMenu(about, feedback)] }));
   }
 
   return {
@@ -73,14 +77,15 @@ export function installAppMenu(win: BrowserWindow, _dispatch: MenuDispatch): App
   };
 }
 
-/** The macOS application menu: About, Check for Updates, Settings, hide/show, quit. */
-function macAppMenu(about: MenuItem, settings: MenuItem): MenuWithRole {
+/** The macOS application menu: About, Check for Updates, Send Feedback, Settings, hide/show, quit. */
+function macAppMenu(about: MenuItem, feedback: MenuItem, settings: MenuItem): MenuWithRole {
   return new MenuWithRole({
     role: 'macAppMenu',
     items: [
       about,
       // The built-in, user-initiated update flow; MōBrowser omits it without an update server.
       ...(UPDATES_ENABLED ? ['checkForUpdates' as const] : []),
+      ...(FEEDBACK_ENABLED ? [feedback] : []),
       'separator',
       settings,
       'separator',
@@ -105,9 +110,10 @@ function appViewItems(): MenuOptions['items'] {
   return items;
 }
 
-/** Windows and Linux have no app menu, so About (and Check for Updates) live in Help. */
-function helpMenu(about: MenuItem): Menu {
-  return new Menu({ label: 'Help', items: [...(UPDATES_ENABLED ? ['checkForUpdates' as const, 'separator' as const] : []), about] });
+/** Windows and Linux have no app menu, so About (and Check for Updates, Send Feedback) live in Help. */
+function helpMenu(about: MenuItem, feedback: MenuItem): Menu {
+  const items = [...(UPDATES_ENABLED ? ['checkForUpdates' as const] : []), ...(FEEDBACK_ENABLED ? [feedback] : [])];
+  return new Menu({ label: 'Help', items: [...items, ...(items.length > 0 ? ['separator' as const] : []), about] });
 }
 
 function windowMenu(): MenuWithRole {

@@ -12,6 +12,22 @@ message AppInfo {
   string architecture = 5;
 }
 
+// What the user entered in the Send Feedback window.
+message Feedback {
+  // Up to 5,000 characters.
+  string text = 1;
+  // "bug", "feature", "question" or "other"; empty when the user chose none.
+  string category = 2;
+  // The optional email field, for a reply; empty when left blank.
+  string email = 3;
+}
+
+// How sending went.
+message FeedbackResult {
+  // "sent"; "refused" when Drover answered but didn't take it; "offline" without an answer.
+  string result = 1;
+}
+
 message OpenSettingsRequest {
   // "general" or "about".
   string section = 1;
@@ -21,4 +37,8 @@ service AppService {
   rpc GetAppInfo(google.protobuf.Empty) returns (AppInfo);
   // Opens the Settings window (or focuses it) on the given section.
   rpc OpenSettings(OpenSettingsRequest) returns (google.protobuf.Empty);
+  // Opens the Send Feedback window (or focuses it).
+  rpc OpenFeedback(google.protobuf.Empty) returns (google.protobuf.Empty);
+  // Sends the feedback to Drover with the app version, system and runtime.
+  rpc SendFeedback(Feedback) returns (FeedbackResult);
 }

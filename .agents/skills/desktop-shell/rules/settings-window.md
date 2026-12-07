@@ -9,6 +9,7 @@ Windows.
 
 - `src/main/settings.ts`: the window, the prefs and `SettingsService`.
 - `src/main/updates.ts`: update checks.
+- `src/main/feedback.ts`: the Send Feedback window and sending.
 - `src/renderer/components/settings/*`: the UI.
 - `test/e2e/settings.test.ts`: the regression tests.
 
@@ -66,7 +67,8 @@ Windows.
     ships without this section; add it (between General and About) once the app has something to
     import or export.
   - **About:** a centered app icon (80px), the name, then `Version x.y.z (Apple Silicon)` in
-    smaller type (`text-xs`), Check for Updates…, and the copyright at the bottom. No description.
+    smaller type (`text-xs`), Check for Updates… and Send Feedback, and the copyright at the bottom.
+    No description.
 
 ## Where each setting lives
 
@@ -88,6 +90,11 @@ source of truth.
 > button. Don't show controls that can't work. When it's set, add the `'checkForUpdates'` menu role
 > (app menu on macOS, Help on Windows and Linux). The background check and the About button use
 > `app.checkForUpdate(url)` → `download()` → `app.restart()`, with native dialogs.
+>
+> Send Feedback is gated the same way. `vite.config.ts` bakes `DROVER_FEEDBACK_URL` and
+> `DROVER_FEEDBACK_KEY` from the build environment into `__FEEDBACK_URL__` and `__FEEDBACK_KEY__`.
+> Drover's release workflow sets both when the app takes feedback. Without both, hide the
+> Send Feedback… menu item and the About button.
 
 ## Actions that need the main window's data
 
@@ -99,9 +106,10 @@ file dialog opens there, and the result toast appears where the data changed.
 ## Menu wiring
 
 - macOS app menu: `About <App>` → `openSettings('about')`, the `'checkForUpdates'` role (if
-  configured), separator, `Settings…` with `shortcut: 'CommandOrControl+,'` →
-  `openSettings('general')`.
-- Windows and Linux: `Settings…` in **File**, and `About <App>` in **Help**.
+  configured), `Send Feedback…` → `openFeedback()` (if configured), separator, `Settings…` with
+  `shortcut: 'CommandOrControl+,'` → `openSettings('general')`.
+- Windows and Linux: `Settings…` in **File**, and `About <App>` in **Help**, below Check for
+  Updates and Send Feedback… when configured.
 - Also handle ⌘/Ctrl+, in the main window's keyboard handler: a key press sent to the page (an e2e
   test, `agent press-key`) never reaches the native menu.
 - Remove any appearance/theme items from the View menu and other menus. The theme lives in Settings

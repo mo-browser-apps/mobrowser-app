@@ -1,4 +1,5 @@
 import { app, BrowserWindow, ipc, prefs } from '@mobrowser/api'
+import { FEEDBACK_ENABLED } from './feedback'
 import { SettingsServiceDescriptor } from './gen/ipc_service'
 import { Settings } from './gen/settings'
 import { guardNavigation } from './navigation'
@@ -41,6 +42,7 @@ function currentSettings(): Settings {
     checkForUpdatesAutomatically: checkForUpdatesAutomatically(),
     updatesEnabled: UPDATES_ENABLED,
     theme: app.theme,
+    feedbackEnabled: FEEDBACK_ENABLED,
   }
 }
 

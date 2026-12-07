@@ -1,4 +1,5 @@
 import { app, BrowserWindow, ipc } from '@mobrowser/api';
+import { openFeedback, sendFeedback } from './feedback';
 import { OpenSettingsRequest } from './gen/app';
 import { AppServiceDescriptor, MenuServiceDescriptor } from './gen/ipc_service';
 import type { MenuCommand } from './gen/menu';
@@ -110,6 +111,14 @@ ipc.registerService(AppServiceDescriptor, {
   },
   async OpenSettings(request: OpenSettingsRequest) {
     openSettings(toSection(request.section));
+    return {};
+  },
+  async OpenFeedback() {
+    openFeedback();
+    return {};
+  },
+  async SendFeedback(feedback) {
+    await sendFeedback(feedback);
     return {};
   },
 })

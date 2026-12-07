@@ -14,6 +14,9 @@ message Settings {
   bool updates_enabled = 4;
   // "system", "light" or "dark".
   string theme = 5;
+  // Whether the build has a feedback endpoint (DROVER_FEEDBACK_URL and
+  // DROVER_FEEDBACK_KEY). When it hasn't, Send Feedback is hidden.
+  bool feedback_enabled = 6;
 }
 
 message SetSettingRequest {

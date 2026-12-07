@@ -137,9 +137,9 @@ below before adding a main-process feature. They are the worked example for ever
   reload/DevTools gated behind `!app.packaged`, and the MenuService channel to `AppCommands` in the
   renderer for the app's own commands; it ships with none
   ([menu.md](./rules/menu.md#renderer-commands-the-menuservice-pattern)).
-- **`src/main/settings.ts`** (+ `updates.ts`) — the Settings window (single instance, 560×600 and resizable to a minimum,
+- **`src/main/settings.ts`** (+ `updates.ts`, `feedback.ts`) — the Settings window (single instance, 560×600 and resizable to a minimum,
   same traffic-light position, no menu bar on Windows and Linux), main-owned `prefs`, launch at login,
-  and the build-time update-server flag.
+  and the build-time update-server and feedback flags.
 
 If the app's purpose changes (it becomes a menubar utility, a HUD, a monitor), re-run Step 1 and
 change the archetype deliberately — don't extend the standard-app shell by default.

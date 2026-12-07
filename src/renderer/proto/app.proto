@@ -22,6 +22,12 @@ message Feedback {
   string email = 3;
 }
 
+// How sending went.
+message FeedbackResult {
+  // "sent"; "refused" when Drover answered but didn't take it; "offline" without an answer.
+  string result = 1;
+}
+
 message OpenSettingsRequest {
   // "general" or "about".
   string section = 1;
@@ -33,7 +39,6 @@ service AppService {
   rpc OpenSettings(OpenSettingsRequest) returns (google.protobuf.Empty);
   // Opens the Send Feedback window (or focuses it).
   rpc OpenFeedback(google.protobuf.Empty) returns (google.protobuf.Empty);
-  // Sends the feedback to Drover with the app version, system and runtime;
-  // fails when Drover doesn't accept it.
-  rpc SendFeedback(Feedback) returns (google.protobuf.Empty);
+  // Sends the feedback to Drover with the app version, system and runtime.
+  rpc SendFeedback(Feedback) returns (FeedbackResult);
 }

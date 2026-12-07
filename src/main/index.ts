@@ -118,8 +118,7 @@ ipc.registerService(AppServiceDescriptor, {
     return {};
   },
   async SendFeedback(feedback) {
-    await sendFeedback(feedback);
-    return {};
+    return { result: await sendFeedback(feedback) };
   },
 })
 

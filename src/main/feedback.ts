@@ -47,8 +47,12 @@ export function openFeedback(): void {
   win.show()
 }
 
-/** Sends one message to Drover; throws unless Drover accepts it (202). */
-export async function sendFeedback({ text, category, email }: Feedback): Promise<void> {
+/** Sends one message to Drover, which takes it with a 202. */
+export async function sendFeedback({
+  text,
+  category,
+  email,
+}: Feedback): Promise<'sent' | 'refused' | 'offline'> {
   if (!FEEDBACK_ENABLED) throw new Error('Feedback is not configured for this build')
   const address = email.trim()
   // What Drover accepts; the form checks the same.
@@ -79,6 +83,10 @@ export async function sendFeedback({ text, category, email }: Feedback): Promise
       email: address || undefined,
     }),
     signal: AbortSignal.timeout(30_000),
+  }).catch((error: unknown) => {
+    console.warn("Couldn't send feedback:", error)
+    return null
   })
-  if (response.status !== 202) throw new Error(`Drover answered ${response.status}`)
+  if (!response) return 'offline'
+  return response.status === 202 ? 'sent' : 'refused'
 }

@@ -29,7 +29,7 @@ fails with "command not found".
 - `npm run dev` — build and run the app with the renderer served live by Vite (hot reload). The
   renderer is **not type-checked** there — run `npm run build` to catch renderer/type errors.
 - `npm run build` then `npm run pack` — the production build and the installer (Velopack `Setup.exe`
-  on Windows, DMG on macOS). `npm run pack -- --msix` turns the same build into a Microsoft Store package;
+  on Windows, DMG on macOS, AppImage on Linux x64). `npm run pack -- --msix` turns the same build into a Microsoft Store package;
   it needs `app.bundle.Windows.installer.msix` in `mobrowser.conf.json` and the Windows SDK, and the
   tile images come from `npm run mobrowser -- icon --targets msix --source <square image> --output assets/msix`.
 
